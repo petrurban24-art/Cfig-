@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CFIG BANK" />
+  <title>CFIG BANK</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #131c31;
+      --surface-2: #1b2642;
+      --border: rgba(255,255,255,0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-2: #22d3ee;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px;
+    }
+    .hidden { display: none !important; }
+    .container { max-width: 480px; margin: 0 auto; padding: 16px; }
+
+    /* PIN / PassCode Screen */
+    #auth-screen {
+      min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+      align-items: center; padding: 24px; text-align: center;
+      background: radial-gradient(circle at top, #1d3566 0%, #0b1220 55%);
+    }
+    .brand-badge {
+      width: 64px; height: 64px; border-radius: 20px; margin-bottom: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-weight: 900; font-size: 22px; color: #06101f;
+      box-shadow: 0 12px 32px rgba(59,130,246,0.35);
+    }
+    .pin-dots { display: flex; gap: 14px; margin: 24px 0 12px; }
+    .pin-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.35); transition: 0.15s;
+    }
+    .pin-dot.filled { background: var(--accent-2); border-color: var(--accent-2); transform: scale(1.1); }
+    .keypad {
+      display: grid; grid-template-columns: repeat(3, 76px); gap: 14px; margin-top: 20px;
+    }
+    .key {
+      height: 64px; border-radius: 18px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05); color: var(--text); font-size: 22px; font-weight: 600;
+      cursor: pointer;
+    }
+    .key:active { background: rgba(59,130,246,0.25); }
+
+    /* Header & Cards */
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; padding: 12px 0 16px;
+    }
+    .balance-card {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 24px; padding: 20px;
+      margin-bottom: 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    }
+    .card-label { font-size: 13px; color: rgba(255,255,255,0.75); }
+    .balance-value { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; margin: 6px 0 14px; }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      border: 0; border-radius: 14px; padding: 12px 14px; font-weight: 600; font-size: 14px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-soft { background: rgba(255,255,255,0.1); color: #fff; }
+    .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+
+    .section-title { font-size: 16px; font-weight: 700; margin: 18px 0 10px; display: flex; justify-content: space-between; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px;
+      margin-bottom: 12px;
+    }
+    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .service-tile {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 8px; text-align: center; cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    .service-tile span { display: block; font-size: 22px; margin-bottom: 6px; }
+
+    /* Mastercard Carousel */
+    .cards-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+    .mc-card {
+      min-width: 270px; scroll-snap-align: start; border-radius: 20px; padding: 18px;
+      border: 1px solid rgba(255,255,255,0.15); position: relative;
+    }
+    .mc-black { background: linear-gradient(135deg, #1e293b, #020617); }
+    .mc-blue { background: linear-gradient(135deg, #1e3a8a, #0ea5e9); }
+    .mc-gold { background: linear-gradient(135deg, #78350f, #d97706); }
+    .mc-num { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 17px; letter-spacing: 2px; margin: 18px 0 12px; }
+    .mc-circles { display: flex; }
+    .mc-c1, .mc-c2 { width: 22px; height: 22px; border-radius: 50%; }
+    .mc-c1 { background: #eb001b; }
+    .mc-c2 { background: #f79e1b; margin-left: -8px; opacity: 0.9; }
+
+    /* Transactions */
+    .tx-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .tx-item:last-child { border-bottom: 0; }
+    .tx-name { font-weight: 600; font-size: 14px; }
+    .tx-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .tx-amt { font-weight: 700; font-size: 14px; }
+    .pos { color: var(--success); }
+    .neg { color: var(--text); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 70px;
+      background: rgba(11,18,32,0.95); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center;
+      z-index: 20;
+    }
+    .nav-btn {
+      background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent-2); }
+    .nav-btn span { font-size: 19px; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: grid; place-items: end center;
+      z-index: 50;
+    }
+    .modal {
+      width: 100%; max-width: 480px; background: var(--surface); border-radius: 24px 24px 0 0;
+      padding: 20px; border-top: 1px solid var(--border);
+    }
+    input, select {
+      width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 15px; margin: 6px 0 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH SCREEN (6-digit PassCode) -->
+  <div id="auth-screen">
+    <div class="brand-badge">CF</div>
+    <h1 style="margin:0;font-size:24px;">CFIG BANK</h1>
+    <p style="color:var(--muted);font-size:14px;margin:6px 0 0;">Zadejte 6místný PassCode (výchozí: <b>123456</b>)</p>
+    <div class="pin-dots" id="pin-dots"></div>
+    <div id="pin-error" style="color:var(--danger);font-size:13px;min-height:18px;"></div>
+    <div class="keypad">
+      <button class="key" onclick="pressPin('1')">1</button>
+      <button class="key" onclick="pressPin('2')">2</button>
+      <button class="key" onclick="pressPin('3')">3</button>
+      <button class="key" onclick="pressPin('4')">4</button>
+      <button class="key" onclick="pressPin('5')">5</button>
+      <button class="key" onclick="pressPin('6')">6</button>
+      <button class="key" onclick="pressPin('7')">7</button>
+      <button class="key" onclick="pressPin('8')">8</button>
+      <button class="key" onclick="pressPin('9')">9</button>
+      <button class="key" onclick="clearPin()" style="font-size:15px;">C</button>
+      <button class="key" onclick="pressPin('0')">0</button>
+      <button class="key" onclick="backPin()">⌫</button>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app" class="hidden container">
+    <div class="topbar">
+      <div>
+        <div style="font-size:12px;color:var(--muted);">Vítejte zpět</div>
+        <div style="font-size:18px;font-weight:800;">CFIG BANK</div>
+      </div>
+      <button class="btn btn-soft btn-sm" onclick="lockApp()">🔒 Zamknout</button>
+    </div>
+
+    <!-- TAB: HOME -->
+    <div id="tab-home">
+      <div class="balance-card">
+        <div class="card-label">Běžný účet • CZK</div>
+        <div class="balance-value" id="checking-bal">0 Kč</div>
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <div class="card-label">Trezor (úspory)</div>
+            <div style="font-weight:700;font-size:16px;" id="vault-bal">0 Kč</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openTransferModal()">⇄ Účet ↔ Trezor</button>
+        </div>
+      </div>
+
+      <div class="section-title"><span>Rychlé služby</span></div>
+      <div class="services-grid">
+        <div class="service-tile" onclick="openServiceModal('Sazka', 100)"><span>🍀</span>Sazka</div>
+        <div class="service-tile" onclick="openServiceModal('Dobíjení kreditu', 300)"><span>📱</span>Dobíjení</div>
+        <div class="service-tile" onclick="openServiceModal('Dálniční známka', 2300)"><span>🛣️</span>Dálniční</div>
+      </div>
+
+      <div class="section-title">
+        <span>Poslední pohyby</span>
+        <button class="btn btn-soft btn-sm" onclick="switchTab('history')">Vše (32+)</button>
+      </div>
+      <div class="panel" id="home-tx-list"></div>
+    </div>
+
+    <!-- TAB: CARDS -->
+    <div id="tab-cards" class="hidden">
+      <div class="section-title"><span>Moje karty Mastercard</span></div>
+      <div class="cards-scroll">
+        <div class="mc-card mc-black">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:700;font-size:14px;">CFIG World Black</span>
+            <div class="mc-circles"><div class="mc-c1"></div><div class="mc-c2"></div></div>
+          </div>
+          <div class="mc-num">5412 •••• •••• 8841</div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;">
+            <span>PLATNOST 09/29</span><span>AKTIVNÍ</span>
+          </div>
+        </div>
+        <div class="mc-card mc-blue">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:700;font-size:14px;">CFIG Debit Blue</span>
+            <div class="mc-circles"><div class="mc-c1"></div><div class="mc-c2"></div></div>
+          </div>
+          <div class="mc-num">5299 •••• •••• 1044</div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#e0f2fe;">
+            <span>PLATNOST 04/28</span><span>AKTIVNÍ</span>
+          </div>
+        </div>
+        <div class="mc-card mc-gold">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:700;font-size:14px;">CFIG Virtual Gold</span>
+            <div class="mc-circles"><div class="mc-c1"></div><div class="mc-c2"></div></div>
+          </div>
+          <div class="mc-num">5501 •••• •••• 3910</div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#fef3c7;">
+            <span>PLATNOST 12/27</span><span>VIRTUÁLNÍ</span>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:12px;">
+        <div style="font-weight:700;margin-bottom:6px;">Nastavení limitů a bezpečnosti</div>
+        <div style="font-size:13px;color:var(--muted);">Online platby povoleny • Bezkontaktní platby aktivní • 3D Secure zapnuto</div>
+      </div>
+    </div>
+
+    <!-- TAB: HISTORY -->
+    <div id="tab-history" class="hidden">
+      <div class="section-title"><span>Historie transakcí</span><span id="tx-count" style="color:var(--muted);font-size:13px;"></span></div>
+      <div class="panel" id="all-tx-list"></div>
+    </div>
+
+    <!-- TAB: VAULT -->
+    <div id="tab-vault" class="hidden">
+      <div class="balance-card" style="background:linear-gradient(135deg,#0f766e,#0f172a);">
+        <div class="card-label">CFIG Trezor • Úrok 4,2 % p.a.</div>
+        <div class="balance-value" id="vault-tab-bal">0 Kč</div>
+        <button class="btn btn-primary" style="width:100%;" onclick="openTransferModal()">Převést mezi Účtem a Trezorem</button>
+      </div>
+      <div class="panel">
+        <div style="font-weight:700;margin-bottom:6px;">Izolace dat</div>
+        <div style="font-size:13px;color:var(--muted);">Uloženo pod samostatným klíčem <code>cfig_bank_v1</code> bez sdílení s jinými aplikacemi.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav id="bottom-nav" class="bottom-nav hidden">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span>🏠</span>Přehled</button>
+    <button class="nav-btn" data-tab="cards" onclick="switchTab('cards')"><span>💳</span>Karty</button>
+    <button class="nav-btn" data-tab="history" onclick="switchTab('history')"><span>📋</span>Historie</button>
+    <button class="nav-btn" data-tab="vault" onclick="switchTab('vault')"><span>🔐</span>Trezor</button>
+  </nav>
+
+  <!-- MODAL -->
+  <div id="modal-bg" class="modal-bg hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modal-content"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'cfig_bank_v1';
+    const DEFAULT_PIN = '123456';
+
+    const seedTransactions = [
+      { name: 'Empire Fitness — výplata', cat: 'Příjem', date: '26. 12. 2026', amount: 14500 },
+      { name: 'Sazka — Eurojackpot', cat: 'Služby', date: '25. 12. 2026', amount: -120 },
+      { name: 'Albert Letná', cat: 'Potraviny', date: '24. 12. 2026', amount: -845 },
+      { name: 'RegioJet Praha–Litoměřice', cat: 'Doprava', date: '23. 12. 2026', amount: -169 },
+      { name: 'Action Store — parfém', cat: 'Nákupy', date: '22. 12. 2026', amount: -249 },
+      { name: 'Revolution Laundry', cat: 'Služby', date: '21. 12. 2026', amount: -150 },
+      { name: 'Káva Strossmayerovo nám.', cat: 'Gastro', date: '20. 12. 2026', amount: -85 },
+      { name: 'Empire Fitness — výplata', cat: 'Příjem', date: '19. 12. 2026', amount: 13800 },
+      { name: 'Lidl Mělník', cat: 'Potraviny', date: '18. 12. 2026', amount: -612 },
+      { name: 'Dobíjení kreditu', cat: 'Telekomunikace', date: '17. 12. 2026', amount: -300 },
+      { name: 'Převod do Trezoru', cat: 'Trezor', date: '16. 12. 2026', amount: -5000 },
+      { name: 'Hookah Lounge Praha', cat: 'Zábava', date: '15. 12. 2026', amount: -540 },
+      { name: 'Billa Quadrio', cat: 'Potraviny', date: '14. 12. 2026', amount: -428 },
+      { name: 'PID Lítačka', cat: 'Doprava', date: '13. 12. 2026', amount: -550 },
+      { name: 'Empire Fitness — výplata', cat: 'Příjem', date: '12. 12. 2026', amount: 15200 },
+      { name: 'Alza.cz', cat: 'Elektronika', date: '11. 12. 2026', amount: -1290 },
+      { name: 'Sazka — los', cat: 'Služby', date: '10. 12. 2026', amount: -200 },
+      { name: 'Kavárna Letná', cat: 'Gastro', date: '09. 12. 2026', amount: -95 },
+      { name: 'Kaufland', cat: 'Potraviny', date: '08. 12. 2026', amount: -1120 },
+      { name: 'Trafika — doutník', cat: 'Nákupy', date: '07. 12. 2026', amount: -310 },
+      { name: 'Spotify', cat: 'Předplatné', date: '06. 12. 2026', amount: -169 },
+      { name: 'Empire Fitness — výplata', cat: 'Příjem', date: '05. 12. 2026', amount: 14100 },
+      { name: 'Nájem bytu Praha', cat: 'Bydlení', date: '04. 12. 2026', amount: -16500 },
+      { name: 'DM Drogerie', cat: 'Nákupy', date: '03. 12. 2026', amount: -380 },
+      { name: 'Dálniční známka CZ', cat: 'Doprava', date: '02. 12. 2026', amount: -2300 },
+      { name: 'Tesco Express', cat: 'Potraviny', date: '01. 12. 2026', amount: -290 },
+      { name: 'Sazka — výhra', cat: 'Příjem', date: '29. 11. 2026', amount: 10000 },
+      { name: 'Lékárna Dr. Max', cat: 'Zdraví', date: '28. 11. 2026', amount: -245 },
+      { name: 'O2 Czech Republic', cat: 'Telekomunikace', date: '27. 11. 2026', amount: -599 },
+      { name: 'Wolt', cat: 'Gastro', date: '26. 11. 2026', amount: -349 },
+      { name: 'Hornbach', cat: 'DIY', date: '25. 11. 2026', amount: -480 },
+      { name: 'Úrok z Trezoru', cat: 'Příjem', date: '24. 11. 2026', amount: 195 }
+    ];
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) { try { return JSON.parse(raw); } catch(e) {} }
+      const initial = { checking: 48250, vault: 65000, txs: seedTransactions };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+      return initial;
+    }
+
+    let state = loadState();
+    let pin = '';
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function fmt(n) { return n.toLocaleString('cs-CZ') + ' Kč'; }
+
+    function renderDots() {
+      const el = document.getElementById('pin-dots');
+      el.innerHTML = '';
+      for (let i = 0; i < 6; i++) {
+        const d = document.createElement('div');
+        d.className = 'pin-dot' + (i < pin.length ? ' filled' : '');
+        el.appendChild(d);
+      }
+    }
+    function pressPin(ch) {
+      if (pin.length >= 6) return;
+      pin += ch;
+      document.getElementById('pin-error').textContent = '';
+      renderDots();
+      if (pin.length === 6) {
+        if (pin === DEFAULT_PIN) {
+          document.getElementById('auth-screen').classList.add('hidden');
+          document.getElementById('app').classList.remove('hidden');
+          document.getElementById('bottom-nav').classList.remove('hidden');
+          render();
+        } else {
+          document.getElementById('pin-error').textContent = 'Nesprávný PassCode (zkuste 123456)';
+          pin = '';
+          renderDots();
+        }
+      }
+    }
+    function backPin() { pin = pin.slice(0, -1); renderDots(); }
+    function clearPin() { pin = ''; renderDots(); }
+    function lockApp() {
+      pin = ''; renderDots();
+      document.getElementById('app').classList.add('hidden');
+      document.getElementById('bottom-nav').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+    }
+
+    function switchTab(tab) {
+      ['home','cards','history','vault'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    }
+
+    function txHtml(tx) {
+      const sign = tx.amount >= 0 ? '+' : '';
+      return `<div class="tx-item">
+        <div><div class="tx-name">${tx.name}</div><div class="tx-meta">${tx.cat} • ${tx.date}</div></div>
+        <div class="tx-amt ${tx.amount >= 0 ? 'pos' : 'neg'}">${sign}${fmt(tx.amount)}</div>
+      </div>`;
+    }
+
+    function render() {
+      document.getElementById('checking-bal').textContent = fmt(state.checking);
+      document.getElementById('vault-bal').textContent = fmt(state.vault);
+      document.getElementById('vault-tab-bal').textContent = fmt(state.vault);
+      document.getElementById('home-tx-list').innerHTML = state.txs.slice(0, 5).map(txHtml).join('');
+      document.getElementById('all-tx-list').innerHTML = state.txs.map(txHtml).join('');
+      document.getElementById('tx-count').textContent = `${state.txs.length} položek`;
+    }
+
+    function openTransferModal() {
+      document.getElementById('modal-content').innerHTML = `
+        <h3 style="margin:0 0 12px;">Převod Účet ↔ Trezor</h3>
+        <label style="font-size:13px;color:var(--muted);">Směr převodu</label>
+        <select id="tr-dir">
+          <option value="toVault">Z běžného účtu do Trezoru</option>
+          <option value="toChecking">Z Trezoru na běžný účet</option>
+        </select>
+        <label style="font-size:13px;color:var(--muted);">Částka (Kč)</label>
+        <input id="tr-amt" type="number" value="1000" min="1" />
+        <div class="row">
+          <button class="btn btn-soft" style="flex:1;" onclick="closeModal()">Zrušit</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="execTransfer()">Potvrdit převod</button>
+        </div>
+      `;
+      document.getElementById('modal-bg').classList.remove('hidden');
+    }
+
+    function execTransfer() {
+      const dir = document.getElementById('tr-dir').value;
+      const amt = Math.floor(Number(document.getElementById('tr-amt').value));
+      if (!amt || amt <= 0) return;
+      if (dir === 'toVault' && state.checking >= amt) {
+        state.checking -= amt; state.vault += amt;
+        state.txs.unshift({ name: 'Převod do Trezoru', cat: 'Trezor', date: 'Dnes', amount: -amt });
+      } else if (dir === 'toChecking' && state.vault >= amt) {
+        state.vault -= amt; state.checking += amt;
+        state.txs.unshift({ name: 'Převod z Trezoru', cat: 'Trezor', date: 'Dnes', amount: amt });
+      } else { alert('Nedostatek prostředků.'); return; }
+      saveState(); render(); closeModal();
+    }
+
+    function openServiceModal(name, defaultAmt) {
+      document.getElementById('modal-content').innerHTML = `
+        <h3 style="margin:0 0 12px;">Rychlá platba: ${name}</h3>
+        <label style="font-size:13px;color:var(--muted);">Částka (Kč)</label>
+        <input id="sv-amt" type="number" value="${defaultAmt}" min="1" />
+        <div class="row">
+          <button class="btn btn-soft" style="flex:1;" onclick="closeModal()">Zrušit</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="execService('${name}')">Zaplatit</button>
+        </div>
+      `;
+      document.getElementById('modal-bg').classList.remove('hidden');
+    }
+
+    function execService(name) {
+      const amt = Math.floor(Number(document.getElementById('sv-amt').value));
+      if (!amt || amt <= 0 || state.checking < amt) { alert('Neplatná částka nebo nízký zůstatek.'); return; }
+      state.checking -= amt;
+      state.txs.unshift({ name, cat: 'Služby', date: 'Dnes', amount: -amt });
+      saveState(); render(); closeModal();
+    }
+
+    function closeModal() { document.getElementById('modal-bg').classList.add('hidden'); }
+    renderDots();
+  </script>
+</body>
+</html>
