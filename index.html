@@ -3,157 +3,216 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b1220" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="CFIG BANK" />
   <title>CFIG BANK</title>
   <style>
     :root {
-      --bg: #0b1220;
-      --surface: #131c31;
-      --surface-2: #1b2642;
-      --border: rgba(255,255,255,0.08);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-2: #22d3ee;
-      --success: #10b981;
-      --danger: #ef4444;
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 20px;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 88px;
     }
     .hidden { display: none !important; }
-    .container { max-width: 480px; margin: 0 auto; padding: 16px; }
+    .container { max-width: 480px; margin: 0 auto; padding: 14px 16px 24px; }
 
-    /* PIN / PassCode Screen */
+    /* AUTH */
     #auth-screen {
-      min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
-      align-items: center; padding: 24px; text-align: center;
-      background: radial-gradient(circle at top, #1d3566 0%, #0b1220 55%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
+      text-align: center;
     }
-    .brand-badge {
-      width: 64px; height: 64px; border-radius: 20px; margin-bottom: 16px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid; place-items: center; font-weight: 900; font-size: 22px; color: #06101f;
-      box-shadow: 0 12px 32px rgba(59,130,246,0.35);
+    .logo-mark {
+      width: 72px; height: 72px; border-radius: 24px;
+      background: linear-gradient(135deg, #0f172a, #1d4ed8);
+      color: #fff; font-weight: 900; font-size: 24px;
+      display: grid; place-items: center; margin-bottom: 16px;
+      box-shadow: 0 16px 32px rgba(29, 78, 216, 0.24);
     }
-    .pin-dots { display: flex; gap: 14px; margin: 24px 0 12px; }
+    .pin-dots { display: flex; gap: 14px; margin: 22px 0 8px; }
     .pin-dot {
       width: 14px; height: 14px; border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.35); transition: 0.15s;
+      border: 2px solid #cbd5e1; background: #fff; transition: 0.15s;
     }
-    .pin-dot.filled { background: var(--accent-2); border-color: var(--accent-2); transform: scale(1.1); }
-    .keypad {
-      display: grid; grid-template-columns: repeat(3, 76px); gap: 14px; margin-top: 20px;
-    }
+    .pin-dot.filled { background: var(--primary); border-color: var(--primary); transform: scale(1.12); }
+    .keypad { display: grid; grid-template-columns: repeat(3, 78px); gap: 14px; margin-top: 16px; }
     .key {
       height: 64px; border-radius: 18px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.05); color: var(--text); font-size: 22px; font-weight: 600;
-      cursor: pointer;
+      background: #fff; color: var(--ink); font-size: 22px; font-weight: 700;
+      box-shadow: var(--shadow-sm); cursor: pointer;
     }
-    .key:active { background: rgba(59,130,246,0.25); }
+    .key:active { background: var(--primary-soft); transform: scale(0.97); }
 
-    /* Header & Cards */
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center; padding: 12px 0 16px;
+    /* HEADER */
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 0 14px; }
+    .brand-inline { display: flex; align-items: center; gap: 10px; }
+    .brand-mini {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #0f172a, #1d4ed8);
+      color: #fff; font-weight: 900; font-size: 13px; display: grid; place-items: center;
     }
-    .balance-card {
-      background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%);
-      border: 1px solid rgba(255,255,255,0.14); border-radius: 24px; padding: 20px;
-      margin-bottom: 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    .icon-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--ink);
+      border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 700;
+      box-shadow: var(--shadow-sm); cursor: pointer;
     }
-    .card-label { font-size: 13px; color: rgba(255,255,255,0.75); }
-    .balance-value { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; margin: 6px 0 14px; }
-    .row { display: flex; gap: 10px; align-items: center; }
+
+    /* CARDS & PANELS */
+    .hero-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 24px;
+      padding: 20px; box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .balance-big { font-size: 31px; font-weight: 900; letter-spacing: -0.7px; margin: 6px 0 14px; }
+    .vault-strip {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px 14px;
+    }
     .btn {
-      border: 0; border-radius: 14px; padding: 12px 14px; font-weight: 600; font-size: 14px;
+      border: 0; border-radius: 14px; padding: 12px 14px; font-weight: 700; font-size: 14px;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-soft { background: rgba(255,255,255,0.1); color: #fff; }
-    .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:active { background: var(--primary-dark); }
+    .btn-soft { background: #f1f5f9; color: var(--ink); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 11px; }
 
-    .section-title { font-size: 16px; font-weight: 700; margin: 18px 0 10px; display: flex; justify-content: space-between; }
     .panel {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px;
-      margin-bottom: 12px;
+      background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; box-shadow: var(--shadow-sm); margin-bottom: 12px;
     }
-    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .service-tile {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px 8px; text-align: center; cursor: pointer; font-size: 13px; font-weight: 600;
-    }
-    .service-tile span { display: block; font-size: 22px; margin-bottom: 6px; }
-
-    /* Mastercard Carousel */
-    .cards-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
-    .mc-card {
-      min-width: 270px; scroll-snap-align: start; border-radius: 20px; padding: 18px;
-      border: 1px solid rgba(255,255,255,0.15); position: relative;
-    }
-    .mc-black { background: linear-gradient(135deg, #1e293b, #020617); }
-    .mc-blue { background: linear-gradient(135deg, #1e3a8a, #0ea5e9); }
-    .mc-gold { background: linear-gradient(135deg, #78350f, #d97706); }
-    .mc-num { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 17px; letter-spacing: 2px; margin: 18px 0 12px; }
-    .mc-circles { display: flex; }
-    .mc-c1, .mc-c2 { width: 22px; height: 22px; border-radius: 50%; }
-    .mc-c1 { background: #eb001b; }
-    .mc-c2 { background: #f79e1b; margin-left: -8px; opacity: 0.9; }
-
-    /* Transactions */
-    .tx-item {
+    .section-head {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 0; border-bottom: 1px solid var(--border);
+      margin: 18px 0 10px; font-size: 16px; font-weight: 800;
     }
-    .tx-item:last-child { border-bottom: 0; }
-    .tx-name { font-weight: 600; font-size: 14px; }
-    .tx-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .tx-amt { font-weight: 700; font-size: 14px; }
-    .pos { color: var(--success); }
-    .neg { color: var(--text); }
+    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .quick-tile {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px 6px; text-align: center; font-size: 12px; font-weight: 700;
+      box-shadow: var(--shadow-sm); cursor: pointer;
+    }
+    .quick-tile span { display: block; font-size: 20px; margin-bottom: 5px; }
 
-    /* Bottom Nav */
+    /* MASTERCARD */
+    .cards-scroll { display: flex; gap: 12px; overflow-x: auto; padding: 4px 0 12px; scroll-snap-type: x mandatory; }
+    .mc-card {
+      min-width: 288px; scroll-snap-align: start; border-radius: 22px; padding: 20px;
+      color: #fff; box-shadow: 0 14px 28px rgba(15, 23, 42, 0.18); transition: 0.2s;
+    }
+    .mc-card.frozen { filter: grayscale(0.9) opacity(0.75); }
+    .mc-blue { background: linear-gradient(135deg, #1d4ed8, #0284c7); }
+    .mc-dark { background: linear-gradient(135deg, #0f172a, #334155); }
+    .mc-gold { background: linear-gradient(135deg, #92400e, #d97706); }
+    .mc-num { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 18px; letter-spacing: 2px; margin: 24px 0 16px; }
+    .mc-circles { display: flex; }
+    .mc-c1, .mc-c2 { width: 24px; height: 24px; border-radius: 50%; }
+    .mc-c1 { background: #eb001b; }
+    .mc-c2 { background: #f79e1b; margin-left: -9px; opacity: 0.92; }
+
+    /* FILTERS & TX */
+    .search-input {
+      width: 100%; border: 1px solid var(--border); background: #fff; border-radius: 14px;
+      padding: 11px 14px; font-size: 14px; margin-bottom: 10px; outline: none;
+    }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px; }
+    .chip {
+      border: 1px solid var(--border); background: #fff; color: var(--muted);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700;
+      white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tx-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 2px; border-bottom: 1px solid #f1f5f9; cursor: pointer;
+    }
+    .tx-row:last-child { border-bottom: 0; }
+    .tx-left { display: flex; align-items: center; gap: 12px; }
+    .tx-ico {
+      width: 40px; height: 40px; border-radius: 14px; background: var(--surface-soft);
+      border: 1px solid var(--border); display: grid; place-items: center; font-size: 17px;
+    }
+    .tx-title { font-weight: 700; font-size: 14px; }
+    .tx-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .tx-amt { font-weight: 800; font-size: 14px; white-space: nowrap; margin-left: 8px; }
+    .pos { color: var(--success); }
+    .neg { color: var(--ink); }
+
+    /* NAV */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; height: 70px;
-      background: rgba(11,18,32,0.95); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center;
-      z-index: 20;
+      position: fixed; bottom: 0; left: 0; right: 0; height: 72px;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; z-index: 30;
     }
     .nav-btn {
-      background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 600;
-      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+      background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
     }
-    .nav-btn.active { color: var(--accent-2); }
+    .nav-btn.active { color: var(--primary); }
     .nav-btn span { font-size: 19px; }
 
-    /* Modal */
+    /* MODAL */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: grid; place-items: end center;
-      z-index: 50;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
+      display: grid; place-items: end center; z-index: 60;
     }
     .modal {
-      width: 100%; max-width: 480px; background: var(--surface); border-radius: 24px 24px 0 0;
-      padding: 20px; border-top: 1px solid var(--border);
+      width: 100%; max-width: 480px; background: #fff;
+      border-radius: 24px 24px 0 0; padding: 20px; max-height: 86vh; overflow-y: auto;
     }
-    input, select {
+    .field {
       width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-size: 15px; margin: 6px 0 12px;
+      font-size: 15px; margin: 6px 0 12px; background: #fff; color: var(--ink);
+    }
+    .kv { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    .kv span:first-child { color: var(--muted); }
+    .kv:last-child { border-bottom: 0; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 90;
     }
   </style>
 </head>
 <body>
 
-  <!-- AUTH SCREEN (6-digit PassCode) -->
+  <!-- AUTH -->
   <div id="auth-screen">
-    <div class="brand-badge">CF</div>
-    <h1 style="margin:0;font-size:24px;">CFIG BANK</h1>
-    <p style="color:var(--muted);font-size:14px;margin:6px 0 0;">Zadejte 6místný PassCode (výchozí: <b>123456</b>)</p>
+    <div class="logo-mark">CF</div>
+    <h1 style="margin:0;font-size:24px;font-weight:900;">CFIG BANK</h1>
+    <p style="color:var(--muted);font-size:14px;margin:6px 0 0;">Zadejte 6místný PassCode (<b>123456</b>)</p>
     <div class="pin-dots" id="pin-dots"></div>
-    <div id="pin-error" style="color:var(--danger);font-size:13px;min-height:18px;"></div>
+    <div id="pin-error" style="color:var(--danger);font-size:13px;min-height:18px;font-weight:600;"></div>
     <div class="keypad">
       <button class="key" onclick="pressPin('1')">1</button>
       <button class="key" onclick="pressPin('2')">2</button>
@@ -164,112 +223,99 @@
       <button class="key" onclick="pressPin('7')">7</button>
       <button class="key" onclick="pressPin('8')">8</button>
       <button class="key" onclick="pressPin('9')">9</button>
-      <button class="key" onclick="clearPin()" style="font-size:15px;">C</button>
+      <button class="key" onclick="clearPin()" style="font-size:15px;color:var(--muted);">C</button>
       <button class="key" onclick="pressPin('0')">0</button>
       <button class="key" onclick="backPin()">⌫</button>
     </div>
   </div>
 
-  <!-- MAIN APP -->
+  <!-- APP -->
   <div id="app" class="hidden container">
     <div class="topbar">
-      <div>
-        <div style="font-size:12px;color:var(--muted);">Vítejte zpět</div>
-        <div style="font-size:18px;font-weight:800;">CFIG BANK</div>
+      <div class="brand-inline">
+        <div class="brand-mini">CF</div>
+        <div>
+          <div style="font-size:15px;font-weight:900;line-height:1.1;">CFIG BANK</div>
+          <div style="font-size:11px;color:var(--muted);">Private Banking • CZK</div>
+        </div>
       </div>
-      <button class="btn btn-soft btn-sm" onclick="lockApp()">🔒 Zamknout</button>
+      <div class="row">
+        <button class="icon-btn" onclick="openSettingsModal()">⚙️</button>
+        <button class="icon-btn" onclick="lockApp()">🔒</button>
+      </div>
     </div>
 
-    <!-- TAB: HOME -->
+    <!-- HOME -->
     <div id="tab-home">
-      <div class="balance-card">
-        <div class="card-label">Běžný účet • CZK</div>
-        <div class="balance-value" id="checking-bal">0 Kč</div>
-        <div class="row" style="justify-content:space-between;">
+      <div class="hero-card">
+        <div class="label">Disponibilní zůstatek</div>
+        <div class="balance-big" id="checking-bal">0 Kč</div>
+        <div class="vault-strip">
           <div>
-            <div class="card-label">Trezor (úspory)</div>
-            <div style="font-weight:700;font-size:16px;" id="vault-bal">0 Kč</div>
+            <div style="font-size:11px;color:var(--muted);font-weight:700;">TREZOR • 4,5 % p.a.</div>
+            <div style="font-size:16px;font-weight:800;margin-top:2px;" id="vault-bal">0 Kč</div>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="openTransferModal()">⇄ Účet ↔ Trezor</button>
+          <button class="btn btn-primary btn-sm" onclick="openTransferModal()">⇄ Převod</button>
         </div>
       </div>
 
-      <div class="section-title"><span>Rychlé služby</span></div>
-      <div class="services-grid">
-        <div class="service-tile" onclick="openServiceModal('Sazka', 100)"><span>🍀</span>Sazka</div>
-        <div class="service-tile" onclick="openServiceModal('Dobíjení kreditu', 300)"><span>📱</span>Dobíjení</div>
-        <div class="service-tile" onclick="openServiceModal('Dálniční známka', 2300)"><span>🛣️</span>Dálniční</div>
+      <div class="quick-grid">
+        <div class="quick-tile" onclick="openNewPaymentModal()"><span>💸</span>Platba</div>
+        <div class="quick-tile" onclick="openServiceModal('Sazka', 500)"><span>🍀</span>Sazka</div>
+        <div class="quick-tile" onclick="openServiceModal('Dobíjení kreditu', 1000)"><span>📱</span>Dobíjení</div>
+        <div class="quick-tile" onclick="openServiceModal('Dálniční známka', 2300)"><span>🛣️</span>Známka</div>
       </div>
 
-      <div class="section-title">
+      <div class="section-head">
+        <span>Karty (rychlý náhled)</span>
+        <button class="btn btn-soft btn-sm" onclick="switchTab('cards')">Správa karet</button>
+      </div>
+      <div class="cards-scroll" id="home-cards-carousel"></div>
+
+      <div class="section-head">
         <span>Poslední pohyby</span>
-        <button class="btn btn-soft btn-sm" onclick="switchTab('history')">Vše (32+)</button>
+        <button class="btn btn-soft btn-sm" onclick="switchTab('history')">Všechny</button>
       </div>
       <div class="panel" id="home-tx-list"></div>
     </div>
 
-    <!-- TAB: CARDS -->
+    <!-- CARDS -->
     <div id="tab-cards" class="hidden">
-      <div class="section-title"><span>Moje karty Mastercard</span></div>
-      <div class="cards-scroll">
-        <div class="mc-card mc-black">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-weight:700;font-size:14px;">CFIG World Black</span>
-            <div class="mc-circles"><div class="mc-c1"></div><div class="mc-c2"></div></div>
-          </div>
-          <div class="mc-num">5412 •••• •••• 8841</div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;">
-            <span>PLATNOST 09/29</span><span>AKTIVNÍ</span>
-          </div>
-        </div>
-        <div class="mc-card mc-blue">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-weight:700;font-size:14px;">CFIG Debit Blue</span>
-            <div class="mc-circles"><div class="mc-c1"></div><div class="mc-c2"></div></div>
-          </div>
-          <div class="mc-num">5299 •••• •••• 1044</div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;color:#e0f2fe;">
-            <span>PLATNOST 04/28</span><span>AKTIVNÍ</span>
-          </div>
-        </div>
-        <div class="mc-card mc-gold">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-weight:700;font-size:14px;">CFIG Virtual Gold</span>
-            <div class="mc-circles"><div class="mc-c1"></div><div class="mc-c2"></div></div>
-          </div>
-          <div class="mc-num">5501 •••• •••• 3910</div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;color:#fef3c7;">
-            <span>PLATNOST 12/27</span><span>VIRTUÁLNÍ</span>
-          </div>
-        </div>
+      <div class="section-head" style="margin-top:6px;">
+        <span>Moje karty Mastercard</span>
+        <span style="font-size:12px;color:var(--muted);">3 karty</span>
       </div>
-      <div class="panel" style="margin-top:12px;">
-        <div style="font-weight:700;margin-bottom:6px;">Nastavení limitů a bezpečnosti</div>
-        <div style="font-size:13px;color:var(--muted);">Online platby povoleny • Bezkontaktní platby aktivní • 3D Secure zapnuto</div>
-      </div>
+      <div class="cards-scroll" id="cards-carousel"></div>
+      <div class="panel" id="card-controls"></div>
     </div>
 
-    <!-- TAB: HISTORY -->
+    <!-- HISTORY -->
     <div id="tab-history" class="hidden">
-      <div class="section-title"><span>Historie transakcí</span><span id="tx-count" style="color:var(--muted);font-size:13px;"></span></div>
+      <div class="section-head" style="margin-top:6px;">
+        <span>Historie plateb</span>
+        <span id="tx-count" style="font-size:12px;color:var(--muted);"></span>
+      </div>
+      <input class="search-input" id="tx-search" placeholder="Hledat platbu, kategorii nebo ID..." oninput="renderHistory()" />
+      <div class="chips" id="cat-chips"></div>
       <div class="panel" id="all-tx-list"></div>
     </div>
 
-    <!-- TAB: VAULT -->
+    <!-- VAULT -->
     <div id="tab-vault" class="hidden">
-      <div class="balance-card" style="background:linear-gradient(135deg,#0f766e,#0f172a);">
-        <div class="card-label">CFIG Trezor • Úrok 4,2 % p.a.</div>
-        <div class="balance-value" id="vault-tab-bal">0 Kč</div>
-        <button class="btn btn-primary" style="width:100%;" onclick="openTransferModal()">Převést mezi Účtem a Trezorem</button>
+      <div class="hero-card" style="background:linear-gradient(135deg,#0f172a,#0f766e);color:#fff;border:0;">
+        <div class="label" style="color:rgba(255,255,255,0.8);">CFIG Trezor • Spořicí rezerva</div>
+        <div class="balance-big" style="color:#fff;" id="vault-tab-bal">0 Kč</div>
+        <div style="font-size:13px;opacity:0.9;margin-bottom:14px;">Úroková sazba 4,5 % p.a. • Okamžité přesuny</div>
+        <button class="btn" style="width:100%;background:#fff;color:#0f172a;" onclick="openTransferModal()">Převést Účet ↔ Trezor</button>
       </div>
       <div class="panel">
-        <div style="font-weight:700;margin-bottom:6px;">Izolace dat</div>
-        <div style="font-size:13px;color:var(--muted);">Uloženo pod samostatným klíčem <code>cfig_bank_v1</code> bez sdílení s jinými aplikacemi.</div>
+        <div style="font-weight:800;font-size:14px;margin-bottom:6px;">Odhadovaný roční výnos</div>
+        <div style="font-size:22px;font-weight:900;color:var(--success);" id="vault-yield">+0 Kč / rok</div>
       </div>
     </div>
   </div>
 
-  <!-- BOTTOM NAV -->
+  <!-- NAV -->
   <nav id="bottom-nav" class="bottom-nav hidden">
     <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span>🏠</span>Přehled</button>
     <button class="nav-btn" data-tab="cards" onclick="switchTab('cards')"><span>💳</span>Karty</button>
@@ -277,95 +323,107 @@
     <button class="nav-btn" data-tab="vault" onclick="switchTab('vault')"><span>🔐</span>Trezor</button>
   </nav>
 
-  <!-- MODAL -->
   <div id="modal-bg" class="modal-bg hidden" onclick="if(event.target===this) closeModal()">
     <div class="modal" id="modal-content"></div>
   </div>
+  <div id="toast" class="toast hidden"></div>
 
   <script>
     const STORAGE_KEY = 'cfig_bank_v1';
-    const DEFAULT_PIN = '123456';
 
-    const seedTransactions = [
-      { name: 'Empire Fitness — výplata', cat: 'Příjem', date: '26. 12. 2026', amount: 14500 },
-      { name: 'Sazka — Eurojackpot', cat: 'Služby', date: '25. 12. 2026', amount: -120 },
-      { name: 'Albert Letná', cat: 'Potraviny', date: '24. 12. 2026', amount: -845 },
-      { name: 'RegioJet Praha–Litoměřice', cat: 'Doprava', date: '23. 12. 2026', amount: -169 },
-      { name: 'Action Store — parfém', cat: 'Nákupy', date: '22. 12. 2026', amount: -249 },
-      { name: 'Revolution Laundry', cat: 'Služby', date: '21. 12. 2026', amount: -150 },
-      { name: 'Káva Strossmayerovo nám.', cat: 'Gastro', date: '20. 12. 2026', amount: -85 },
-      { name: 'Empire Fitness — výplata', cat: 'Příjem', date: '19. 12. 2026', amount: 13800 },
-      { name: 'Lidl Mělník', cat: 'Potraviny', date: '18. 12. 2026', amount: -612 },
-      { name: 'Dobíjení kreditu', cat: 'Telekomunikace', date: '17. 12. 2026', amount: -300 },
-      { name: 'Převod do Trezoru', cat: 'Trezor', date: '16. 12. 2026', amount: -5000 },
-      { name: 'Hookah Lounge Praha', cat: 'Zábava', date: '15. 12. 2026', amount: -540 },
-      { name: 'Billa Quadrio', cat: 'Potraviny', date: '14. 12. 2026', amount: -428 },
-      { name: 'PID Lítačka', cat: 'Doprava', date: '13. 12. 2026', amount: -550 },
-      { name: 'Empire Fitness — výplata', cat: 'Příjem', date: '12. 12. 2026', amount: 15200 },
-      { name: 'Alza.cz', cat: 'Elektronika', date: '11. 12. 2026', amount: -1290 },
-      { name: 'Sazka — los', cat: 'Služby', date: '10. 12. 2026', amount: -200 },
-      { name: 'Kavárna Letná', cat: 'Gastro', date: '09. 12. 2026', amount: -95 },
-      { name: 'Kaufland', cat: 'Potraviny', date: '08. 12. 2026', amount: -1120 },
-      { name: 'Trafika — doutník', cat: 'Nákupy', date: '07. 12. 2026', amount: -310 },
-      { name: 'Spotify', cat: 'Předplatné', date: '06. 12. 2026', amount: -169 },
-      { name: 'Empire Fitness — výplata', cat: 'Příjem', date: '05. 12. 2026', amount: 14100 },
-      { name: 'Nájem bytu Praha', cat: 'Bydlení', date: '04. 12. 2026', amount: -16500 },
-      { name: 'DM Drogerie', cat: 'Nákupy', date: '03. 12. 2026', amount: -380 },
-      { name: 'Dálniční známka CZ', cat: 'Doprava', date: '02. 12. 2026', amount: -2300 },
-      { name: 'Tesco Express', cat: 'Potraviny', date: '01. 12. 2026', amount: -290 },
-      { name: 'Sazka — výhra', cat: 'Příjem', date: '29. 11. 2026', amount: 10000 },
-      { name: 'Lékárna Dr. Max', cat: 'Zdraví', date: '28. 11. 2026', amount: -245 },
-      { name: 'O2 Czech Republic', cat: 'Telekomunikace', date: '27. 11. 2026', amount: -599 },
-      { name: 'Wolt', cat: 'Gastro', date: '26. 11. 2026', amount: -349 },
-      { name: 'Hornbach', cat: 'DIY', date: '25. 11. 2026', amount: -480 },
-      { name: 'Úrok z Trezoru', cat: 'Příjem', date: '24. 11. 2026', amount: 195 }
+    const DEFAULT_CARDS = [
+      { id: 'c1', name: 'CFIG World Debit', number: '5412 8840 1923 8841', exp: '09/29', cvv: '418', style: 'mc-blue', limit: 500000, frozen: false, reveal: false },
+      { id: 'c2', name: 'CFIG Private Metal', number: '5299 1044 7721 1044', exp: '04/28', cvv: '792', style: 'mc-dark', limit: 1500000, frozen: false, reveal: false },
+      { id: 'c3', name: 'CFIG Gold Reserve', number: '5501 3910 6602 3910', exp: '12/27', cvv: '205', style: 'mc-gold', limit: 350000, frozen: false, reveal: false }
     ];
 
+    const DEFAULT_TXS = [
+      { id: 'TX-9040', name: 'Příchozí platba — Poradenství', cat: 'Příjem', date: '28. 12. 2026', amount: 480000, icon: '💼', note: 'Faktura č. 2026-118' },
+      { id: 'TX-9039', name: 'Luxusní butik', cat: 'Nákupy', date: '27. 12. 2026', amount: -68900, icon: '🛍️', note: 'Platba kartou CFIG Private Metal' },
+      { id: 'TX-9038', name: 'Převod do Trezoru', cat: 'Trezor', date: '26. 12. 2026', amount: -500000, icon: '🔐', note: 'Posílení rezervy' },
+      { id: 'TX-9037', name: 'Výnos z dluhopisů', cat: 'Investice', date: '25. 12. 2026', amount: 215000, icon: '📈', note: 'Čtvrtletní kupon' },
+      { id: 'TX-9036', name: 'Hotel & Spa Resort', cat: 'Cestování', date: '23. 12. 2026', amount: -42800, icon: '🏨', note: 'Rezervace pobytu' },
+      { id: 'TX-9035', name: 'Sazka — Online tiket', cat: 'Služby', date: '22. 12. 2026', amount: -1500, icon: '🍀', note: 'Rychlá platba' },
+      { id: 'TX-9034', name: 'Příchozí platba — Dividenda', cat: 'Investice', date: '20. 12. 2026', amount: 340000, icon: '💎', note: 'Výplata dividendy' },
+      { id: 'TX-9033', name: 'Fine Dining Restaurant', cat: 'Gastro', date: '19. 12. 2026', amount: -9400, icon: '🍽️', note: 'Platba kartou' },
+      { id: 'TX-9032', name: 'Dálniční známka CZ', cat: 'Služby', date: '18. 12. 2026', amount: -2300, icon: '🛣️', note: 'Roční kupón' },
+      { id: 'TX-9031', name: 'Servis a pojištění vozu', cat: 'Doprava', date: '15. 12. 2026', amount: -38500, icon: '🚗', note: 'Pojistná událost / servis' },
+      { id: 'TX-9030', name: 'Příchozí platba — Klient', cat: 'Příjem', date: '12. 12. 2026', amount: 620000, icon: '🏦', note: 'Mezibankovní příchozí platba' },
+      { id: 'TX-9029', name: 'Supermarket & Delikatesy', cat: 'Potraviny', date: '10. 12. 2026', amount: -6120, icon: '🛒', note: 'Nákup kartou' },
+      { id: 'TX-9028', name: 'Dobíjení kreditu', cat: 'Služby', date: '08. 12. 2026', amount: -1000, icon: '📱', note: 'Mobilní služby' },
+      { id: 'TX-9027', name: 'Realitní správa', cat: 'Bydlení', date: '05. 12. 2026', amount: -54000, icon: '🏢', note: 'Měsíční poplatky' },
+      { id: 'TX-9026', name: 'Úrok z Trezoru', cat: 'Investice', date: '01. 12. 2026', amount: 31250, icon: '🔐', note: 'Měsíční připisování úroků' }
+    ];
+
+    function defaultState() {
+      return {
+        pin: '123456',
+        checking: 4850000,
+        vault: 8333333,
+        cards: JSON.parse(JSON.stringify(DEFAULT_CARDS)),
+        txs: JSON.parse(JSON.stringify(DEFAULT_TXS))
+      };
+    }
+
     function loadState() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) { try { return JSON.parse(raw); } catch(e) {} }
-      const initial = { checking: 48250, vault: 65000, txs: seedTransactions };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
-      return initial;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.pin) parsed.pin = '123456';
+          if (!parsed.cards || parsed.cards.length < 3) parsed.cards = JSON.parse(JSON.stringify(DEFAULT_CARDS));
+          if (!parsed.txs || !parsed.txs.length) parsed.txs = JSON.parse(JSON.stringify(DEFAULT_TXS));
+          return parsed;
+        }
+      } catch(e) {}
+      const s = defaultState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      return s;
     }
 
     let state = loadState();
-    let pin = '';
+    let pinInput = '';
+    let activeCardIdx = 0;
+    let selectedCat = 'Vše';
 
-    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     function fmt(n) { return n.toLocaleString('cs-CZ') + ' Kč'; }
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2200);
+    }
 
     function renderDots() {
       const el = document.getElementById('pin-dots');
       el.innerHTML = '';
       for (let i = 0; i < 6; i++) {
         const d = document.createElement('div');
-        d.className = 'pin-dot' + (i < pin.length ? ' filled' : '');
+        d.className = 'pin-dot' + (i < pinInput.length ? ' filled' : '');
         el.appendChild(d);
       }
     }
-    function pressPin(ch) {
-      if (pin.length >= 6) return;
-      pin += ch;
+    function pressPin(c) {
+      if (pinInput.length >= 6) return;
+      pinInput += c;
       document.getElementById('pin-error').textContent = '';
       renderDots();
-      if (pin.length === 6) {
-        if (pin === DEFAULT_PIN) {
+      if (pinInput.length === 6) {
+        if (pinInput === state.pin) {
           document.getElementById('auth-screen').classList.add('hidden');
           document.getElementById('app').classList.remove('hidden');
           document.getElementById('bottom-nav').classList.remove('hidden');
-          render();
+          renderAll();
         } else {
-          document.getElementById('pin-error').textContent = 'Nesprávný PassCode (zkuste 123456)';
-          pin = '';
-          renderDots();
+          document.getElementById('pin-error').textContent = 'Nesprávný PassCode';
+          pinInput = ''; renderDots();
         }
       }
     }
-    function backPin() { pin = pin.slice(0, -1); renderDots(); }
-    function clearPin() { pin = ''; renderDots(); }
+    function backPin() { pinInput = pinInput.slice(0, -1); renderDots(); }
+    function clearPin() { pinInput = ''; renderDots(); }
     function lockApp() {
-      pin = ''; renderDots();
+      pinInput = ''; renderDots();
       document.getElementById('app').classList.add('hidden');
       document.getElementById('bottom-nav').classList.add('hidden');
       document.getElementById('auth-screen').classList.remove('hidden');
@@ -378,77 +436,235 @@
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     }
 
+    function cardHtml(c, idx, goCards) {
+      return `
+        <div class="mc-card ${c.style} ${c.frozen ? 'frozen' : ''}" onclick="${goCards ? `selectCard(${idx});switchTab('cards')` : `selectCard(${idx})`}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b style="font-size:14px;">${c.name}</b>
+            <div class="mc-circles"><div class="mc-c1"></div><div class="mc-c2"></div></div>
+          </div>
+          <div class="mc-num">${c.reveal ? c.number : c.number.slice(0, 4) + ' •••• •••• ' + c.number.slice(-4)}</div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;opacity:0.9;">
+            <span>PLATÍ DO ${c.exp}</span>
+            <span>${c.frozen ? 'ZMRAZENO' : (c.reveal ? 'CVV ' + c.cvv : 'AKTIVNÍ')}</span>
+          </div>
+        </div>
+      `;
+    }
+
     function txHtml(tx) {
       const sign = tx.amount >= 0 ? '+' : '';
-      return `<div class="tx-item">
-        <div><div class="tx-name">${tx.name}</div><div class="tx-meta">${tx.cat} • ${tx.date}</div></div>
+      return `<div class="tx-row" onclick="openTxDetail('${tx.id}')">
+        <div class="tx-left">
+          <div class="tx-ico">${tx.icon || '💳'}</div>
+          <div>
+            <div class="tx-title">${tx.name}</div>
+            <div class="tx-sub">${tx.cat} • ${tx.date}</div>
+          </div>
+        </div>
         <div class="tx-amt ${tx.amount >= 0 ? 'pos' : 'neg'}">${sign}${fmt(tx.amount)}</div>
       </div>`;
     }
 
-    function render() {
+    function renderAll() {
       document.getElementById('checking-bal').textContent = fmt(state.checking);
       document.getElementById('vault-bal').textContent = fmt(state.vault);
       document.getElementById('vault-tab-bal').textContent = fmt(state.vault);
-      document.getElementById('home-tx-list').innerHTML = state.txs.slice(0, 5).map(txHtml).join('');
-      document.getElementById('all-tx-list').innerHTML = state.txs.map(txHtml).join('');
-      document.getElementById('tx-count').textContent = `${state.txs.length} položek`;
+      document.getElementById('vault-yield').textContent = '+' + fmt(Math.round(state.vault * 0.045)) + ' / rok';
+
+      document.getElementById('home-cards-carousel').innerHTML = state.cards.map((c, i) => cardHtml(c, i, true)).join('');
+      document.getElementById('home-tx-list').innerHTML = state.txs.slice(0, 6).map(txHtml).join('');
+      renderCards();
+      renderChips();
+      renderHistory();
+    }
+
+    function renderCards() {
+      document.getElementById('cards-carousel').innerHTML = state.cards.map((c, i) => cardHtml(c, i, false)).join('');
+      const c = state.cards[activeCardIdx];
+      document.getElementById('card-controls').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div>
+            <div style="font-weight:800;font-size:15px;">${c.name}</div>
+            <div style="font-size:12px;color:var(--muted);">Denní limit: ${fmt(c.limit)}</div>
+          </div>
+          <span style="font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:${c.frozen ? 'var(--danger-soft)' : 'var(--success-soft)'};color:${c.frozen ? 'var(--danger)' : 'var(--success)'};">
+            ${c.frozen ? 'Zmrazeno' : 'Aktivní'}
+          </span>
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <button class="btn btn-soft" style="flex:1;" onclick="toggleReveal()">${c.reveal ? '🙈 Skrýt údaje' : '👁️ Zobrazit údaje'}</button>
+          <button class="btn btn-soft" style="flex:1;" onclick="copyCardNum()">📋 Kopírovat</button>
+        </div>
+        <div class="row">
+          <button class="btn ${c.frozen ? 'btn-primary' : 'btn-danger'}" style="flex:1;" onclick="toggleFreeze()">${c.frozen ? 'Odmrazit kartu' : '❄️ Zmrazit kartu'}</button>
+          <button class="btn btn-soft" style="flex:1;" onclick="openLimitModal()">Upravit limit</button>
+        </div>
+      `;
+    }
+
+    function selectCard(idx) { activeCardIdx = idx; renderAll(); }
+    function toggleReveal() { state.cards[activeCardIdx].reveal = !state.cards[activeCardIdx].reveal; save(); renderAll(); }
+    function toggleFreeze() {
+      state.cards[activeCardIdx].frozen = !state.cards[activeCardIdx].frozen;
+      save(); renderAll();
+      toast(state.cards[activeCardIdx].frozen ? 'Karta zmrazena' : 'Karta aktivována');
+    }
+    function copyCardNum() {
+      navigator.clipboard?.writeText(state.cards[activeCardIdx].number.replace(/\s+/g, ''));
+      toast('Číslo karty zkopírováno');
+    }
+
+    function renderChips() {
+      const cats = ['Vše', ...new Set(state.txs.map(t => t.cat))];
+      document.getElementById('cat-chips').innerHTML = cats.map(cat =>
+        `<button class="chip ${selectedCat === cat ? 'active' : ''}" onclick="setCat('${cat}')">${cat}</button>`
+      ).join('');
+    }
+    function setCat(c) { selectedCat = c; renderChips(); renderHistory(); }
+
+    function renderHistory() {
+      const q = (document.getElementById('tx-search')?.value || '').toLowerCase().trim();
+      const filtered = state.txs.filter(t => {
+        const okCat = selectedCat === 'Vše' || t.cat === selectedCat;
+        const okQ = !q || t.name.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q) || t.id.toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+      document.getElementById('tx-count').textContent = `${filtered.length} položek`;
+      document.getElementById('all-tx-list').innerHTML = filtered.length
+        ? filtered.map(txHtml).join('')
+        : `<div style="text-align:center;color:var(--muted);padding:18px;font-size:14px;">Žádné transakce neodpovídají filtru.</div>`;
+    }
+
+    function openModal(html) {
+      document.getElementById('modal-content').innerHTML = html;
+      document.getElementById('modal-bg').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modal-bg').classList.add('hidden'); }
+
+    function openTxDetail(id) {
+      const tx = state.txs.find(t => t.id === id);
+      if (!tx) return;
+      const sign = tx.amount >= 0 ? '+' : '';
+      openModal(`
+        <div style="text-align:center;margin-bottom:14px;">
+          <div style="font-size:32px;margin-bottom:6px;">${tx.icon || '💳'}</div>
+          <div style="font-size:17px;font-weight:800;">${tx.name}</div>
+          <div style="font-size:26px;font-weight:900;margin-top:6px;" class="${tx.amount >= 0 ? 'pos' : 'neg'}">${sign}${fmt(tx.amount)}</div>
+        </div>
+        <div class="kv"><span>ID transakce</span><b>${tx.id}</b></div>
+        <div class="kv"><span>Kategorie</span><b>${tx.cat}</b></div>
+        <div class="kv"><span>Datum</span><b>${tx.date}</b></div>
+        <div class="kv"><span>Stav</span><b style="color:var(--success);">Zaúčtováno</b></div>
+        <div class="kv"><span>Poznámka</span><b>${tx.note || '—'}</b></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="closeModal()">Zavřít</button>
+      `);
+    }
+
+    function openNewPaymentModal() {
+      openModal(`
+        <h3 style="margin:0 0 12px;">Nová platba</h3>
+        <label class="label">Příjemce / popis</label>
+        <input id="pay-name" class="field" placeholder="Např. Dodavatel / Nájem" />
+        <label class="label">Částka (Kč)</label>
+        <input id="pay-amt" type="number" class="field" value="15000" min="1" />
+        <div class="row">
+          <button class="btn btn-soft" style="flex:1;" onclick="closeModal()">Zrušit</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="execPayment()">Odeslat</button>
+        </div>
+      `);
+    }
+    function execPayment() {
+      const name = (document.getElementById('pay-name').value || '').trim() || 'Odchozí platba';
+      const amt = Math.floor(Number(document.getElementById('pay-amt').value));
+      if (!amt || amt <= 0 || state.checking < amt) { toast('Neplatná částka nebo zůstatek'); return; }
+      state.checking -= amt;
+      state.txs.unshift({ id: 'TX-' + Math.floor(1000 + Math.random()*9000), name, cat: 'Platby', date: 'Dnes', amount: -amt, icon: '💸', note: 'Jednorázový příkaz' });
+      save(); renderAll(); closeModal(); toast('Platba odeslána');
     }
 
     function openTransferModal() {
-      document.getElementById('modal-content').innerHTML = `
+      openModal(`
         <h3 style="margin:0 0 12px;">Převod Účet ↔ Trezor</h3>
-        <label style="font-size:13px;color:var(--muted);">Směr převodu</label>
-        <select id="tr-dir">
+        <select id="tr-dir" class="field">
           <option value="toVault">Z běžného účtu do Trezoru</option>
           <option value="toChecking">Z Trezoru na běžný účet</option>
         </select>
-        <label style="font-size:13px;color:var(--muted);">Částka (Kč)</label>
-        <input id="tr-amt" type="number" value="1000" min="1" />
+        <input id="tr-amt" type="number" class="field" value="250000" min="1" />
         <div class="row">
           <button class="btn btn-soft" style="flex:1;" onclick="closeModal()">Zrušit</button>
-          <button class="btn btn-primary" style="flex:1;" onclick="execTransfer()">Potvrdit převod</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="execTransfer()">Potvrdit</button>
         </div>
-      `;
-      document.getElementById('modal-bg').classList.remove('hidden');
+      `);
     }
-
     function execTransfer() {
       const dir = document.getElementById('tr-dir').value;
       const amt = Math.floor(Number(document.getElementById('tr-amt').value));
       if (!amt || amt <= 0) return;
       if (dir === 'toVault' && state.checking >= amt) {
         state.checking -= amt; state.vault += amt;
-        state.txs.unshift({ name: 'Převod do Trezoru', cat: 'Trezor', date: 'Dnes', amount: -amt });
+        state.txs.unshift({ id: 'TX-' + Math.floor(1000 + Math.random()*9000), name: 'Převod do Trezoru', cat: 'Trezor', date: 'Dnes', amount: -amt, icon: '🔐', note: 'Okamžitý převod' });
       } else if (dir === 'toChecking' && state.vault >= amt) {
         state.vault -= amt; state.checking += amt;
-        state.txs.unshift({ name: 'Převod z Trezoru', cat: 'Trezor', date: 'Dnes', amount: amt });
-      } else { alert('Nedostatek prostředků.'); return; }
-      saveState(); render(); closeModal();
+        state.txs.unshift({ id: 'TX-' + Math.floor(1000 + Math.random()*9000), name: 'Převod z Trezoru', cat: 'Trezor', date: 'Dnes', amount: amt, icon: '🔐', note: 'Okamžitý převod' });
+      } else { toast('Nedostatek prostředků'); return; }
+      save(); renderAll(); closeModal(); toast('Převod dokončen');
     }
 
-    function openServiceModal(name, defaultAmt) {
-      document.getElementById('modal-content').innerHTML = `
-        <h3 style="margin:0 0 12px;">Rychlá platba: ${name}</h3>
-        <label style="font-size:13px;color:var(--muted);">Částka (Kč)</label>
-        <input id="sv-amt" type="number" value="${defaultAmt}" min="1" />
+    function openServiceModal(name, defAmt) {
+      openModal(`
+        <h3 style="margin:0 0 12px;">${name}</h3>
+        <input id="sv-amt" type="number" class="field" value="${defAmt}" min="1" />
         <div class="row">
           <button class="btn btn-soft" style="flex:1;" onclick="closeModal()">Zrušit</button>
           <button class="btn btn-primary" style="flex:1;" onclick="execService('${name}')">Zaplatit</button>
         </div>
-      `;
-      document.getElementById('modal-bg').classList.remove('hidden');
+      `);
     }
-
     function execService(name) {
       const amt = Math.floor(Number(document.getElementById('sv-amt').value));
-      if (!amt || amt <= 0 || state.checking < amt) { alert('Neplatná částka nebo nízký zůstatek.'); return; }
+      if (!amt || amt <= 0 || state.checking < amt) { toast('Neplatná částka'); return; }
       state.checking -= amt;
-      state.txs.unshift({ name, cat: 'Služby', date: 'Dnes', amount: -amt });
-      saveState(); render(); closeModal();
+      state.txs.unshift({ id: 'TX-' + Math.floor(1000 + Math.random()*9000), name, cat: 'Služby', date: 'Dnes', amount: -amt, icon: '⚡', note: 'Rychlá platba' });
+      save(); renderAll(); closeModal(); toast('Zaplaceno');
     }
 
-    function closeModal() { document.getElementById('modal-bg').classList.add('hidden'); }
+    function openLimitModal() {
+      const c = state.cards[activeCardIdx];
+      openModal(`
+        <h3 style="margin:0 0 12px;">Denní limit — ${c.name}</h3>
+        <input id="lim-val" type="number" class="field" value="${c.limit}" step="10000" min="10000" />
+        <div class="row">
+          <button class="btn btn-soft" style="flex:1;" onclick="closeModal()">Zrušit</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="saveLimit()">Uložit</button>
+        </div>
+      `);
+    }
+    function saveLimit() {
+      const v = Math.floor(Number(document.getElementById('lim-val').value));
+      if (!v || v < 10000) return;
+      state.cards[activeCardIdx].limit = v;
+      save(); renderAll(); closeModal(); toast('Limit uložen');
+    }
+
+    function openSettingsModal() {
+      openModal(`
+        <h3 style="margin:0 0 12px;">Nastavení</h3>
+        <input id="new-pin" type="password" maxlength="6" class="field" placeholder="Nový 6místný PassCode" />
+        <button class="btn btn-primary" style="width:100%;margin-bottom:10px;" onclick="changePin()">Změnit PassCode</button>
+        <button class="btn btn-danger" style="width:100%;margin-bottom:10px;" onclick="resetDemoData()">Obnovit výchozí data</button>
+        <button class="btn btn-soft" style="width:100%;" onclick="closeModal()">Zavřít</button>
+      `);
+    }
+    function changePin() {
+      const p = (document.getElementById('new-pin').value || '').trim();
+      if (!/^\d{6}$/.test(p)) { toast('Zadejte 6 číslic'); return; }
+      state.pin = p; save(); closeModal(); toast('PassCode změněn');
+    }
+    function resetDemoData() {
+      state = defaultState(); save(); renderAll(); closeModal(); toast('Data obnovena');
+    }
+
     renderDots();
   </script>
 </body>
